@@ -599,9 +599,37 @@
 
     document.querySelectorAll('[data-reveal]').forEach((card) => observer.observe(card));
 
-   // 4. 포효 시뮬레이션 버튼 (레비아탄 위치 고정 + 저음 포효음 + 진동)
+  //  // 4. 포효 시뮬레이션 버튼 (레비아탄 위치 고정 + 저음 포효음 + 진동)
    const roarBtn = document.getElementById('roar-trigger');
     const scrollContainer = document.querySelector('.scroll-container');
+
+  //   roarBtn.addEventListener('click', () => {
+  //     if (scrollContainer) {
+  //       scrollContainer.classList.remove('roaring');
+  //       void scrollContainer.offsetWidth;
+  //       scrollContainer.classList.add('roaring');
+  //     }
+
+  //     try {
+  //       const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  //       const osc = ctx.createOscillator();
+  //       const gain = ctx.createGain();
+  //       osc.type = 'sawtooth';
+  //       osc.frequency.setValueAtTime(115, ctx.currentTime);
+  //       osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 1.1);
+
+  //       gain.gain.setValueAtTime(0.35, ctx.currentTime);
+  //       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+
+  //       osc.connect(gain);
+  //       gain.connect(ctx.destination);
+  //       osc.start();
+  //       osc.stop(ctx.currentTime + 1.2);
+  //     } catch (e) {}
+  //   });
+  // 실제 mp3 파일 객체 생성 (폴더에 roar.mp3가 있을 때)
+  const roarAudio = new Audio('./reaper_leviathan.mp3');
+    roarAudio.volume = 0.85;
 
     roarBtn.addEventListener('click', () => {
       if (scrollContainer) {
@@ -610,22 +638,26 @@
         scrollContainer.classList.add('roaring');
       }
 
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(115, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 1.1);
+      roarAudio.currentTime = 0; // 연속으로 눌러도 처음부터 재생
+      roarAudio.play().catch(() => {
+        // 파일이 없거나 재생이 막혔을 때만 백업 합성음 실행
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(115, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 1.1);
 
-        gain.gain.setValueAtTime(0.35, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+          gain.gain.setValueAtTime(0.35, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 1.2);
-      } catch (e) {}
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 1.2);
+        } catch (e) {}
+      });
     });
 
     // 5. 심해 버블 & 플랑크톤 파티클 Canvas 애니메이션
