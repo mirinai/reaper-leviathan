@@ -14,7 +14,9 @@
 
 ## 파일 구성
 
-- `index.html` — 페이지 구조, 스타일, 인터랙션을 담은 메인 파일
+- `index.html` — 페이지 구조 및 시맨틱 마크업
+- `style.css` — PDA UI, 3D·애니메이션, 반응형 스타일
+- `script.js` — 패럴랙스, 스크롤, 포효 오디오, 캔버스 버블 인터랙션
 - `reaper.webp` — 리퍼 레비아탄 이미지
 - `reaper_leviathan.mp3` — 포효 사운드
 

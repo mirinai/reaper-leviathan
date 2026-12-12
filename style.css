@@ -1,0 +1,446 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+
+:root {
+  --cyan: #00f3ff;
+  --danger: #ff2a4b;
+  --bg-surface: #02111b;
+  --bg-abyss: #010408;
+  --glass: rgba(4, 22, 36, 0.72);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-surface);
+  color: #e0f7ff;
+  font-family: 'Noto Sans KR', sans-serif;
+  overflow-x: hidden;
+}
+
+/* 심해 배경 입자(버블 & 플랑크톤) 캔버스 */
+#abyss-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 마우스 손전등 비네트 효과 */
+#flashlight {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 420px at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 243, 255, 0.09),
+    rgba(0, 5, 12, 0.82) 75%
+  );
+}
+
+/* 상단 고정 HUD (알테라 PDA 인터페이스) */
+.hud-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 36px;
+  font-family: 'Orbitron', sans-serif;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+  background: linear-gradient(180deg, rgba(1, 10, 18, 0.9), transparent);
+  backdrop-filter: blur(6px);
+}
+
+.hud-brand {
+  font-size: 0.95rem;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 12px var(--danger);
+  animation: pulse 1.2s infinite;
+}
+
+.depth-meter {
+  text-align: right;
+}
+
+.depth-label {
+  font-size: 0.7rem;
+  color: rgba(0, 243, 255, 0.7);
+  letter-spacing: 2px;
+}
+
+.depth-value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 15px var(--cyan);
+}
+
+/* 중앙 고정 3D 스테이지 (리퍼 레비아탄 홀로그램) */
+.creature-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  perspective: 1200px;
+}
+
+.creature-rig {
+  position: relative;
+  width: min(720px, 85vw);
+  height: min(520px, 65vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+}
+
+/* 레이저 스캔 라인 */
+.scan-laser {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--danger), #fff, var(--danger), transparent);
+  box-shadow: 0 0 20px var(--danger), 0 0 40px var(--danger);
+  opacity: 0;
+  z-index: 5;
+  animation: scanSweep 4s ease-in-out infinite;
+}
+
+/* 홀로그램 원형 링 */
+.holo-ring {
+  position: absolute;
+  width: min(440px, 76vw);
+  height: min(440px, 76vw);
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 243, 255, 0.35);
+  box-shadow: inset 0 0 50px rgba(0, 243, 255, 0.08);
+  animation: spinSlow 28s linear infinite;
+}
+
+.holo-ring.danger-ring {
+  width: min(340px, 58vw);
+  height: min(340px, 58vw);
+  border: 1px solid rgba(255, 42, 75, 0.35);
+  animation: spinReverse 18s linear infinite;
+}
+
+/* 리퍼 레비아탄 비주얼 */
+#reaper-visual {
+  width: 100%;
+  max-height: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px rgba(255, 42, 75, 0.45)) drop-shadow(0 0 60px rgba(0, 243, 255, 0.25));
+  animation: floatSwim 5s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+/* 스크롤 스토리텔링 섹션들 */
+.scroll-container {
+  position: relative;
+  z-index: 10;
+}
+
+section {
+  min-height: 115vh;
+  display: flex;
+  align-items: center;
+  padding: 0 8vw;
+}
+
+section.hero {
+  justify-content: center;
+  text-align: center;
+  min-height: 100vh;
+}
+
+section.right {
+  justify-content: flex-end;
+}
+
+section.left {
+  justify-content: flex-start;
+}
+
+/* PDA 홀로그램 데이터 카드 */
+.pda-card {
+  max-width: 460px;
+  padding: 32px;
+  background: var(--glass);
+  border: 1px solid rgba(0, 243, 255, 0.35);
+  border-left: 4px solid var(--cyan);
+  border-radius: 6px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(0, 243, 255, 0.08);
+  opacity: 0;
+  transform: translateY(45px) scale(0.96);
+  transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pda-card.danger {
+  border-color: rgba(255, 42, 75, 0.5);
+  border-left: 4px solid var(--danger);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 25px rgba(255, 42, 75, 0.12);
+}
+
+.pda-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.tag {
+  display: inline-block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(0, 243, 255, 0.15);
+  color: var(--cyan);
+  margin-bottom: 14px;
+}
+
+.danger .tag {
+  background: rgba(255, 42, 75, 0.2);
+  color: var(--danger);
+}
+
+h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff, #7ceeff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 24px rgba(0, 243, 255, 0.35));
+}
+
+.hero-sub {
+  margin-top: 14px;
+  font-size: 1.05rem;
+  color: #9ad8e8;
+  letter-spacing: 1px;
+}
+
+.scroll-hint {
+  margin-top: 40px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  animation: bounce 1.8s infinite;
+}
+
+h2 {
+  font-size: 1.55rem;
+  margin-bottom: 14px;
+  color: #fff;
+}
+
+p {
+  line-height: 1.75;
+  color: #b8dce8;
+  font-size: 0.96rem;
+  margin-bottom: 18px;
+}
+
+/* 스탯 바 */
+.stat-row {
+  margin-top: 14px;
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+  color: #d6f4ff;
+}
+
+.stat-bar {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), #70ffff);
+  box-shadow: 0 0 12px var(--cyan);
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.danger .stat-fill {
+  background: linear-gradient(90deg, #ff6b35, var(--danger));
+  box-shadow: 0 0 12px var(--danger);
+}
+
+/* 경고 사운드/진동 트리거 버튼 */
+.sonar-btn {
+  margin-top: 10px;
+  padding: 12px 20px;
+  width: 100%;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #fff;
+  background: rgba(255, 42, 75, 0.22);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.sonar-btn:hover {
+  background: var(--danger);
+  box-shadow: 0 0 25px var(--danger);
+}
+
+#reaper-visual.roar-lunge {
+  animation: floatSwim 5s ease-in-out infinite, roarLunge 0.55s ease-in-out infinite;
+}
+
+/* 화면 흔들림(포효 효과) */
+@keyframes roarShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-8px, 6px) rotate(-1deg); }
+  40% { transform: translate(8px, -6px) rotate(1deg); }
+  60% { transform: translate(-6px, -4px) rotate(-0.8deg); }
+  80% { transform: translate(6px, 4px) rotate(0.8deg); }
+}
+
+.roaring {
+  animation: roarShake 0.35s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+@keyframes scanSweep {
+  0% { top: 10%; opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { top: 90%; opacity: 0; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes roarLunge {
+  0%, 100% {
+    filter: drop-shadow(0 0 25px rgba(255, 42, 75, 0.45)) drop-shadow(0 0 60px rgba(0, 243, 255, 0.25));
+  }
+  40% {
+    filter: drop-shadow(0 0 55px rgba(255, 42, 75, 0.95)) drop-shadow(0 0 90px rgba(255, 42, 75, 0.55)) brightness(1.18);
+  }
+}
+
+@keyframes floatSwim {
+  0%, 100% { transform: translateY(-4px) rotate(-0.8deg); }
+  50% { transform: translateY(4px) rotate(0.8deg); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+/* 반응형 (모바일 / 태블릿) */
+@media (max-width: 768px) {
+  .hud-header {
+    padding: 14px 18px;
+  }
+
+  .hud-brand {
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    gap: 7px;
+  }
+
+  .depth-label {
+    font-size: 0.6rem;
+  }
+
+  .depth-value {
+    font-size: 1.2rem;
+  }
+
+  section {
+    min-height: 100vh;
+    padding: 96px 5vw 48px;
+    align-items: flex-end;
+  }
+
+  section.hero {
+    align-items: center;
+  }
+
+  section.left,
+  section.right {
+    justify-content: center;
+  }
+
+  .pda-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 22px;
+  }
+
+  h2 {
+    font-size: 1.28rem;
+  }
+
+  .creature-rig {
+    width: 88vw;
+    height: 48vh;
+  }
+}
+
+/* 모션 최소화 접근성 설정 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
