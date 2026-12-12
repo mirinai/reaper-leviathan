@@ -335,6 +335,11 @@
       box-shadow: 0 0 25px var(--danger);
     }
 
+    .roar-lunge {
+      animation: roarLunge 0.45s ease-out;
+    }
+
+
     /* 화면 흔들림(포효 효과) */
     @keyframes roarShake {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -370,9 +375,14 @@
       to { transform: rotate(0deg); }
     }
 
+    @keyframes roarLunge {
+      0%, 100% { filter: drop-shadow(0 0 25px rgba(255, 42, 75, 0.45)); }
+      50% { filter: drop-shadow(0 0 45px rgba(255, 42, 75, 0.9)); }
+    }
+
     @keyframes floatSwim {
-      0%, 100% { transform: translateY(-10px) rotate(-1deg); }
-      50% { transform: translateY(12px) rotate(1.5deg); }
+      0%, 100% { transform: translateY(-4px) rotate(-0.8deg); }
+      50% { transform: translateY(4px) rotate(0.8deg); }
     }
 
     @keyframes bounce {
@@ -589,11 +599,16 @@
 
     document.querySelectorAll('[data-reveal]').forEach((card) => observer.observe(card));
 
-    // 4. 포효 시뮬레이션 버튼 (Web Audio API로 저음 심해 포효음 합성 + 화면 진동!)
-    document.getElementById('roar-trigger').addEventListener('click', () => {
-      document.body.classList.remove('roaring');
-      void document.body.offsetWidth; // 리플로우 트리거
-      document.body.classList.add('roaring');
+   // 4. 포효 시뮬레이션 버튼 (레비아탄 위치 고정 + 저음 포효음 + 진동)
+   const roarBtn = document.getElementById('roar-trigger');
+    const scrollContainer = document.querySelector('.scroll-container');
+
+    roarBtn.addEventListener('click', () => {
+      if (scrollContainer) {
+        scrollContainer.classList.remove('roaring');
+        void scrollContainer.offsetWidth;
+        scrollContainer.classList.add('roaring');
+      }
 
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
