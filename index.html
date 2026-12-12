@@ -26,7 +26,6 @@
       color: #e0f7ff;
       font-family: 'Noto Sans KR', sans-serif;
       overflow-x: hidden;
-      transition: background-color 0.2s ease-out;
     }
 
     /* 심해 배경 입자(버블 & 플랑크톤) 캔버스 */
@@ -123,7 +122,6 @@
       justify-content: center;
       transform-style: preserve-3d;
       will-change: transform, filter;
-      transition: transform 0.08s linear;
     }
 
     /* 레이저 스캔 라인 */
@@ -142,8 +140,8 @@
     /* 홀로그램 원형 링 */
     .holo-ring {
       position: absolute;
-      width: 440px;
-      height: 440px;
+      width: min(440px, 76vw);
+      height: min(440px, 76vw);
       border-radius: 50%;
       border: 1px dashed rgba(0, 243, 255, 0.35);
       box-shadow: inset 0 0 50px rgba(0, 243, 255, 0.08);
@@ -151,20 +149,21 @@
     }
 
     .holo-ring.danger-ring {
-      width: 340px;
-      height: 340px;
+      width: min(340px, 58vw);
+      height: min(340px, 58vw);
       border: 1px solid rgba(255, 42, 75, 0.35);
       animation: spinReverse 18s linear infinite;
     }
 
-    /* 리퍼 SVG 일러스트 (고화질 PNG 교체 시 img 태그 사용 가능) */
+    /* 리퍼 레비아탄 비주얼 */
     #reaper-visual {
       width: 100%;
+      max-height: 100%;
       height: auto;
       object-fit: contain;
       filter: drop-shadow(0 0 25px rgba(255, 42, 75, 0.45)) drop-shadow(0 0 60px rgba(0, 243, 255, 0.25));
       animation: floatSwim 5s ease-in-out infinite;
-      will-change: transform;
+      will-change: transform, filter;
     }
 
     /* 스크롤 스토리텔링 섹션들 */
@@ -247,7 +246,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 35px rgba(0, 243, 255, 0.35);
+      filter: drop-shadow(0 0 24px rgba(0, 243, 255, 0.35));
     }
 
     .hero-sub {
@@ -335,8 +334,8 @@
       box-shadow: 0 0 25px var(--danger);
     }
 
-    .roar-lunge {
-      animation: roarLunge 0.45s ease-out;
+    #reaper-visual.roar-lunge {
+      animation: floatSwim 5s ease-in-out infinite, roarLunge 0.55s ease-in-out infinite;
     }
 
 
@@ -350,7 +349,7 @@
     }
 
     .roaring {
-      animation: roarShake 0.45s ease-in-out;
+      animation: roarShake 0.35s ease-in-out infinite;
     }
 
     @keyframes pulse {
@@ -376,8 +375,12 @@
     }
 
     @keyframes roarLunge {
-      0%, 100% { filter: drop-shadow(0 0 25px rgba(255, 42, 75, 0.45)); }
-      50% { filter: drop-shadow(0 0 45px rgba(255, 42, 75, 0.9)); }
+      0%, 100% {
+        filter: drop-shadow(0 0 25px rgba(255, 42, 75, 0.45)) drop-shadow(0 0 60px rgba(0, 243, 255, 0.25));
+      }
+      40% {
+        filter: drop-shadow(0 0 55px rgba(255, 42, 75, 0.95)) drop-shadow(0 0 90px rgba(255, 42, 75, 0.55)) brightness(1.18);
+      }
     }
 
     @keyframes floatSwim {
@@ -388,6 +391,66 @@
     @keyframes bounce {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(8px); }
+    }
+
+    /* 반응형 (모바일 / 태블릿) */
+    @media (max-width: 768px) {
+      .hud-header {
+        padding: 14px 18px;
+      }
+
+      .hud-brand {
+        font-size: 0.72rem;
+        letter-spacing: 1.5px;
+        gap: 7px;
+      }
+
+      .depth-label {
+        font-size: 0.6rem;
+      }
+
+      .depth-value {
+        font-size: 1.2rem;
+      }
+
+      section {
+        min-height: 100vh;
+        padding: 96px 5vw 48px;
+        align-items: flex-end;
+      }
+
+      section.hero {
+        align-items: center;
+      }
+
+      section.left,
+      section.right {
+        justify-content: center;
+      }
+
+      .pda-card {
+        width: 100%;
+        max-width: 100%;
+        padding: 22px;
+      }
+
+      h2 {
+        font-size: 1.28rem;
+      }
+
+      .creature-rig {
+        width: 88vw;
+        height: 48vh;
+      }
+    }
+
+    /* 모션 최소화 접근성 설정 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -417,54 +480,8 @@
       <div class="holo-ring danger-ring"></div>
       <div class="scan-laser"></div>
 
-      <!-- ★ 나중에 고화질 투명 PNG 파일(reaper.png)을 구하면 아래 img 태그의 주석을 풀고 svg를 지우면 바로 교체돼! -->
+      <!-- 리퍼 레비아탄 이미지 -->
       <img id="reaper-visual" src="reaper.webp" alt="Reaper Leviathan" />
-
-      <!-- 기본 내장 초정밀 홀로그램 리퍼 레비아탄 벡터 아트워크 -->
-      <svg id="reaper-visual" viewBox="0 0 800 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bodyGrad" x1="120" y1="150" x2="680" y2="350" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.85"/>
-            <stop offset="45%" stop-color="#ff2a4b" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#09203f" stop-opacity="0.4"/>
-          </linearGradient>
-          <linearGradient id="mandibleGrad" x1="150" y1="120" x2="350" y2="380" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ff2a4b"/>
-            <stop offset="100%" stop-color="#ff8fa3"/>
-          </linearGradient>
-        </defs>
-
-        <!-- 유선형 거대 몸통 실루엣 -->
-        <path d="M270 230 C390 140, 560 150, 720 260 C620 245, 540 275, 450 285 C370 295, 310 275, 270 230 Z"
-              fill="url(#bodyGrad)" stroke="#00f3ff" stroke-width="2"/>
-        <!-- 등지느러미 & 꼬리 날개 -->
-        <path d="M430 172 L495 110 L520 178 Z" fill="rgba(255,42,75,0.45)" stroke="#ff2a4b" stroke-width="1.5"/>
-        <path d="M670 242 L775 185 L730 260 L780 325 L665 268 Z" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="1.5"/>
-
-        <!-- 리퍼의 상징: 4개의 거대한 턱 집게(Mandibles) -->
-        <!-- 상단 좌/우 집게 -->
-        <path d="M285 205 C220 125, 130 120, 85 175 C135 155, 205 168, 255 218 Z"
-              fill="url(#mandibleGrad)" stroke="#fff" stroke-width="1.5"/>
-        <path d="M305 198 C255 105, 175 85, 125 128 C175 118, 235 142, 278 205 Z"
-              fill="rgba(255,42,75,0.65)" stroke="#ff2a4b" stroke-width="1.5"/>
-        <!-- 하단 좌/우 집게 -->
-        <path d="M280 262 C210 345, 120 350, 78 292 C130 315, 200 302, 252 252 Z"
-              fill="url(#mandibleGrad)" stroke="#fff" stroke-width="1.5"/>
-        <path d="M300 270 C248 365, 168 385, 118 340 C168 352, 230 328, 274 264 Z"
-              fill="rgba(255,42,75,0.65)" stroke="#ff2a4b" stroke-width="1.5"/>
-
-        <!-- 머리 장갑판 & 4개의 발광 눈 -->
-        <ellipse cx="275" cy="235" rx="48" ry="34" fill="#071929" stroke="#00f3ff" stroke-width="2"/>
-        <circle cx="248" cy="222" r="6" fill="#ffea00"/>
-        <circle cx="264" cy="215" r="4.5" fill="#ff2a4b"/>
-        <circle cx="248" cy="248" r="6" fill="#ffea00"/>
-        <circle cx="264" cy="255" r="4.5" fill="#ff2a4b"/>
-
-        <!-- 홀로그램 스캔 그리드 라인 -->
-        <line x1="275" y1="150" x2="275" y2="320" stroke="rgba(0,243,255,0.35)" stroke-dasharray="4 4"/>
-        <line x1="420" y1="130" x2="420" y2="330" stroke="rgba(0,243,255,0.35)" stroke-dasharray="4 4"/>
-        <line x1="570" y1="160" x2="570" y2="310" stroke="rgba(0,243,255,0.35)" stroke-dasharray="4 4"/>
-      </svg>
     </div>
   </div>
 
@@ -513,7 +530,7 @@
           <div class="stat-header"><span>AGGRESSION INDEX</span><span>99.4%</span></div>
           <div class="stat-bar"><div class="stat-fill" data-width="99%"></div></div>
         </div>
-        <button class="sonar-btn" id="roar-trigger">⚠ SONAR ROAR SIMULATION</button>
+        <button class="sonar-btn" id="roar-trigger" type="button">⚠ SONAR ROAR SIMULATION</button>
       </div>
     </section>
 
@@ -532,50 +549,56 @@
   </main>
 
   <script>
-    // 1. 마우스 3D 패럴랙스 & 손전등 추적
+    // 1. 마우스 3D 패럴랙스 & 손전등 추적 (rAF 보간)
     const rig = document.getElementById('creature-rig');
-    let mouseX = 0, mouseY = 0;
-    let scrollProgress = 0;
+    const reaperVisual = document.getElementById('reaper-visual');
+    const depthNum = document.getElementById('depth-num');
+
+    let targetMouseX = 0, targetMouseY = 0;
+    let currentMouseX = 0, currentMouseY = 0;
+    let targetScroll = 0, currentScroll = 0;
 
     window.addEventListener('mousemove', (e) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;  // -1 ~ 1
-      const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 ~ 1
-      mouseX = nx;
-      mouseY = ny;
+      targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;  // -1 ~ 1
+      targetMouseY = (e.clientY / window.innerHeight) * 2 - 1; // -1 ~ 1
 
       document.body.style.setProperty('--mx', `${e.clientX}px`);
       document.body.style.setProperty('--my', `${e.clientY}px`);
-      updateCreatureTransform();
-    });
+    }, { passive: true });
 
     // 2. 스크롤에 따른 수심 변화, 배경 심해화, 리퍼 줌인 & 회전 연출
-    const depthNum = document.getElementById('depth-num');
-
-    window.addEventListener('scroll', () => {
+    function handleScroll() {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+      targetScroll = maxScroll > 0
+        ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1)
+        : 0;
 
       // 수심 업데이트 (0m -> 380m)
-      const currentDepth = Math.round(scrollProgress * 380);
-      depthNum.textContent = currentDepth;
+      depthNum.textContent = Math.round(targetScroll * 380);
 
       // 배경색 점점 어두운 심해로 변경
-      const r = Math.round(2 * (1 - scrollProgress));
-      const g = Math.round(17 * (1 - scrollProgress * 0.85));
-      const b = Math.round(27 * (1 - scrollProgress * 0.75));
+      const r = Math.round(2 * (1 - targetScroll));
+      const g = Math.round(17 * (1 - targetScroll * 0.85));
+      const b = Math.round(27 * (1 - targetScroll * 0.75));
       document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    }
 
-      updateCreatureTransform();
-    });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
 
     function updateCreatureTransform() {
-      // 스크롤에 따라 1.0배 -> 1.48배까지 압도적으로 줌인 + 입체 회전
-      const scale = 1 + scrollProgress * 0.48;
-      const scrollRotateY = Math.sin(scrollProgress * Math.PI) * 22;
-      const scrollTranslateX = Math.sin(scrollProgress * Math.PI * 2) * 65;
+      // 부드러운 보간(Lerp)
+      currentMouseX += (targetMouseX - currentMouseX) * 0.1;
+      currentMouseY += (targetMouseY - currentMouseY) * 0.1;
+      currentScroll += (targetScroll - currentScroll) * 0.12;
 
-      const rotY = mouseX * 18 + scrollRotateY;
-      const rotX = -mouseY * 14;
+      const isMobile = window.innerWidth <= 768;
+      const scale = 1 + currentScroll * (isMobile ? 0.28 : 0.48);
+      const scrollRotateY = Math.sin(currentScroll * Math.PI) * 22;
+      const scrollTranslateX = Math.sin(currentScroll * Math.PI * 2) * (isMobile ? 24 : 65);
+
+      const rotY = currentMouseX * 18 + scrollRotateY;
+      const rotX = -currentMouseY * 14;
 
       rig.style.transform = `
         translate3d(${scrollTranslateX}px, 0, 0)
@@ -599,105 +622,111 @@
 
     document.querySelectorAll('[data-reveal]').forEach((card) => observer.observe(card));
 
-  //  // 4. 포효 시뮬레이션 버튼 (레비아탄 위치 고정 + 저음 포효음 + 진동)
-   const roarBtn = document.getElementById('roar-trigger');
+    // 4. 포효 시뮬레이션 버튼 (화면 진동 + 리퍼 발광 + mp3 재생 / Web Audio 백업)
+    const roarBtn = document.getElementById('roar-trigger');
     const scrollContainer = document.querySelector('.scroll-container');
-
-  //   roarBtn.addEventListener('click', () => {
-  //     if (scrollContainer) {
-  //       scrollContainer.classList.remove('roaring');
-  //       void scrollContainer.offsetWidth;
-  //       scrollContainer.classList.add('roaring');
-  //     }
-
-  //     try {
-  //       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  //       const osc = ctx.createOscillator();
-  //       const gain = ctx.createGain();
-  //       osc.type = 'sawtooth';
-  //       osc.frequency.setValueAtTime(115, ctx.currentTime);
-  //       osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 1.1);
-
-  //       gain.gain.setValueAtTime(0.35, ctx.currentTime);
-  //       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-
-  //       osc.connect(gain);
-  //       gain.connect(ctx.destination);
-  //       osc.start();
-  //       osc.stop(ctx.currentTime + 1.2);
-  //     } catch (e) {}
-  //   });
-  // 실제 mp3 파일 객체 생성 (폴더에 roar.mp3가 있을 때)
-  const roarAudio = new Audio('./reaper_leviathan.mp3');
+    const roarAudio = new Audio('./reaper_leviathan.mp3');
     roarAudio.volume = 0.85;
 
-    roarBtn.addEventListener('click', () => {
-      if (scrollContainer) {
-        scrollContainer.classList.remove('roaring');
-        void scrollContainer.offsetWidth;
-        scrollContainer.classList.add('roaring');
+    let fallbackAudioCtx = null;
+
+    function startRoarEffect() {
+      if (scrollContainer) scrollContainer.classList.add('roaring');
+      if (reaperVisual) reaperVisual.classList.add('roar-lunge');
+    }
+
+    function stopRoarEffect() {
+      if (scrollContainer) scrollContainer.classList.remove('roaring');
+      if (reaperVisual) reaperVisual.classList.remove('roar-lunge');
+    }
+
+    roarAudio.addEventListener('ended', stopRoarEffect);
+    roarAudio.addEventListener('pause', stopRoarEffect);
+
+    function playFallbackRoar() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!fallbackAudioCtx) {
+          fallbackAudioCtx = new AudioCtx();
+        }
+        if (fallbackAudioCtx.state === 'suspended') {
+          fallbackAudioCtx.resume();
+        }
+
+        const now = fallbackAudioCtx.currentTime;
+        const osc = fallbackAudioCtx.createOscillator();
+        const gain = fallbackAudioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 1.1);
+
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+        osc.connect(gain);
+        gain.connect(fallbackAudioCtx.destination);
+        osc.onended = stopRoarEffect;
+        osc.start(now);
+        osc.stop(now + 1.2);
+      } catch (e) {
+        stopRoarEffect();
       }
+    }
 
+    roarBtn.addEventListener('click', () => {
+      startRoarEffect();
       roarAudio.currentTime = 0; // 연속으로 눌러도 처음부터 재생
-      roarAudio.play().catch(() => {
-        // 파일이 없거나 재생이 막혔을 때만 백업 합성음 실행
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(115, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 1.1);
-
-          gain.gain.setValueAtTime(0.35, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 1.2);
-        } catch (e) {}
-      });
+      roarAudio.play().catch(playFallbackRoar);
     });
 
-    // 5. 심해 버블 & 플랑크톤 파티클 Canvas 애니메이션
+    // 5. 심해 버블 & 플랑크톤 파티클 Canvas 애니메이션 (HiDPI 대응) + 패럴랙스 루프 통합
     const canvas = document.getElementById('abyss-canvas');
     const ctx = canvas.getContext('2d');
-    let bubbles = [];
+    const bubbles = [];
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
     for (let i = 0; i < 65; i++) {
       bubbles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
+        x: Math.random() * viewW,
+        y: Math.random() * viewH,
         r: Math.random() * 2.8 + 0.8,
         speed: Math.random() * 0.9 + 0.3,
         alpha: Math.random() * 0.5 + 0.15
       });
     }
 
-    function animateBubbles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function animateFrame() {
+      updateCreatureTransform();
+
+      ctx.clearRect(0, 0, viewW, viewH);
       bubbles.forEach((b) => {
         b.y -= b.speed;
         if (b.y < -10) {
-          b.y = canvas.height + 10;
-          b.x = Math.random() * canvas.width;
+          b.y = viewH + 10;
+          b.x = Math.random() * viewW;
         }
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(0, 243, 255, ${b.alpha})`;
         ctx.fill();
       });
-      requestAnimationFrame(animateBubbles);
+      requestAnimationFrame(animateFrame);
     }
-    animateBubbles();
+    animateFrame();
   </script>
 </body>
 </html>
